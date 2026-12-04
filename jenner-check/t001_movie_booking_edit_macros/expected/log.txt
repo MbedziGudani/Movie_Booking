@@ -1,0 +1,112 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* sample stand-in for the movie_booking table the script reads from WORK */
+5          data movie_booking;
+6             input film_code cinema_code total_sales tickets_sold tickets_out show_time occu_perc ticket_price ticket_use capacity date :yymmdd10. month quarter day;
+7             format date yymmdd10.;
+8             datalines;
+17         ;
+18         run;
+NOTE: DATA WORK.MOVIE_BOOKING
+
+NOTE: Processing inline DATALINES (8 lines)
+
+NOTE: The data set WORK.MOVIE_BOOKING has 8 observations and 14 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+19
+20         /*Creayting index*/
+21         data movie_booking;
+22              set movie_booking;
+23              index = _N_;
+24         run;
+NOTE: DATA WORK.MOVIE_BOOKING
+
+
+NOTE: There were 8 observations read from the data set WORK.MOVIE_BOOKING.
+NOTE: The data set WORK.MOVIE_BOOKING has 8 observations and 15 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+25
+26         /*Statistics*/
+27         PROC means data = movie_booking;
+28         run;
+NOTE: PROC MEANS
+NOTE: PROC MEANS statement used.
+29
+30         /*data imputation using mean*/
+31         data tickets_booking;
+32            set WORK.movie_booking;
+33
+34            capacity = coalesce(capacity,855);
+35            occu_perc =coalesce(occu_perc,20);
+36         run;
+NOTE: DATA WORK.TICKETS_BOOKING
+
+
+NOTE: There were 8 observations read from the data set WORK.MOVIE_BOOKING.
+NOTE: The data set WORK.TICKETS_BOOKING has 8 observations and 15 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+37
+38         /*macro DELETE*/
+39         %macro deleting(index);
+40                %put index = &index;
+41
+42                data tickets_booking;
+43                set tickets_booking;
+44                if index = &index then delete;
+45         run;
+46         %mend deleting;
+47
+48         %deleting(3);
+index = 3
+NOTE: DATA WORK.TICKETS_BOOKING
+
+
+NOTE: There were 8 observations read from the data set WORK.TICKETS_BOOKING.
+NOTE: The data set WORK.TICKETS_BOOKING has 7 observations and 15 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+49
+50         /*macro search*/
+51         %macro search(filter,x);
+52         /* 	%put x = &x; */
+53         /* 	%put filter = &filter; */
+54
+55         	%if film_code = &filter or cinema_code =&filter or index = &filter %then
+56         	 		%do;
+57
+58         	    		data result;
+59         	    		     set movie_booking;
+60         	    		     where film_code = &x or cinema_code = &x or index = &x;
+61         	    		run;
+62         	    		proc print data = result;
+63         	    		run;
+64
+65         	    	%end;
+66
+67         %mend search;
+68
+69         %search(index, 20);
+NOTE: DATA WORK.RESULT
+
+
+NOTE: There were 0 observations read from the data set WORK.MOVIE_BOOKING.
+      WHERE (film_code=20) or (cinema_code=20) or (index=20);
+NOTE: The data set WORK.RESULT has 0 observations and 15 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC PRINT data=WORK.RESULT
+
+NOTE: No observations in data set WORK.RESULT.
+70
+71
+72
