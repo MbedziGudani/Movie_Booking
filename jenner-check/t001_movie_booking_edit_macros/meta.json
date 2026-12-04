@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_movie_booking_edit_macros",
+  "source_file": "movie_booking_system.sas",
+  "source_blob_sha": "01eb1a2bfcdbb9c9484dad508e952019e3f090ce",
+  "source_commit": "47cc6fc5606d6927acd660f35800238a4a9f3d4d",
+  "notes": "Index, PROC MEANS, coalesce imputation, %deleting and %search from the script; the movie_booking table is supplied as 8 sample rows in autoexec.sas. %modify and %generate are not included."
+}
